@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AssetFlow | IT Asset Inventory Dashboard</title>
+    <meta
+        name="description"
+        content="A responsive IT asset inventory dashboard for searching, filtering, analyzing and exporting technology asset data."
+    >
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#163a3a">
+
+    <link rel="canonical" href="https://santilofaro.github.io/assetflow-dashboard/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AssetFlow | IT Asset Inventory Dashboard">
+    <meta
+        property="og:description"
+        content="Search, filter and analyze a realistic IT asset inventory with vanilla JavaScript."
+    >
+    <meta property="og:url" content="https://santilofaro.github.io/assetflow-dashboard/">
+    <meta property="og:site_name" content="AssetFlow">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="AssetFlow | IT Asset Inventory Dashboard">
+    <meta
+        name="twitter:description"
+        content="A responsive IT asset inventory dashboard built with semantic HTML, CSS and vanilla JavaScript."
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap"
+        rel="stylesheet"
+    >
+
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "AssetFlow",
+    "url": "https://santilofaro.github.io/assetflow-dashboard/",
+    "description": "A responsive IT asset inventory dashboard built with semantic HTML, CSS and vanilla JavaScript.",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "author": {
+        "@type": "Person",
+        "name": "Santi Lo Faro",
+        "url": "https://github.com/SantiLoFaro"
+    }
+}
+    </script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html" aria-label="AssetFlow home">
+                <span class="brand-mark" aria-hidden="true">AF</span>
+                <span>AssetFlow</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Primary navigation">
+                <a href="#dashboard" aria-current="page">Dashboard</a>
+                <a href="#assets">Assets</a>
+                <a href="#favorites">Favorites</a>
+                <a href="about.html">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="hero" id="dashboard">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">IT operations dashboard</p>
+                    <h1>Technology inventory, without the clutter.</h1>
+                    <p class="hero-description">
+                        Search, filter and analyze a realistic IT asset inventory through
+                        a focused dashboard built with native web technologies.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a class="button button--primary" href="#assets">Explore assets</a>
+                        <button class="button button--ghost" id="export-top" type="button">
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <aside class="hero-panel" aria-label="Inventory overview">
+                    <span class="hero-panel__label">Inventory snapshot</span>
+                    <strong id="hero-total-assets">0 assets</strong>
+                    <p>Across offices, departments and device categories.</p>
+
+                    <div class="hero-panel__bars" aria-hidden="true">
+                        <span style="--bar: 84%"></span>
+                        <span style="--bar: 68%"></span>
+                        <span style="--bar: 92%"></span>
+                        <span style="--bar: 56%"></span>
+                        <span style="--bar: 74%"></span>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section section--compact" aria-labelledby="kpi-title">
+            <div class="container">
+                <div class="section-heading section-heading--inline">
+                    <div>
+                        <p class="eyebrow">Live overview</p>
+                        <h2 id="kpi-title">Inventory KPIs</h2>
+                    </div>
+                    <p class="section-note">KPIs update when filters change.</p>
+                </div>
+
+                <div class="kpi-grid">
+                    <article class="kpi-card">
+                        <span class="kpi-icon" aria-hidden="true">01</span>
+                        <p>Total assets</p>
+                        <strong id="kpi-total">0</strong>
+                    </article>
+
+                    <article class="kpi-card">
+                        <span class="kpi-icon" aria-hidden="true">02</span>
+                        <p>Active</p>
+                        <strong id="kpi-active">0</strong>
+                    </article>
+
+                    <article class="kpi-card">
+                        <span class="kpi-icon" aria-hidden="true">03</span>
+                        <p>Maintenance</p>
+                        <strong id="kpi-maintenance">0</strong>
+                    </article>
+
+                    <article class="kpi-card">
+                        <span class="kpi-icon" aria-hidden="true">04</span>
+                        <p>Inventory value</p>
+                        <strong id="kpi-value">€0</strong>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="assets" aria-labelledby="assets-title">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">Asset explorer</p>
+                    <h2 id="assets-title">Find the device you need.</h2>
+                    <p>
+                        Search the inventory or narrow the dataset by category, status,
+                        location and sorting criteria.
+                    </p>
+                </div>
+
+                <form class="filter-panel" id="filter-form" role="search">
+                    <div class="filter-field filter-field--search">
+                        <label for="search-input">Search assets</label>
+                        <input
+                            id="search-input"
+                            name="search"
+                            type="search"
+                            placeholder="ID, device, department..."
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="type-filter">Type</label>
+                        <select id="type-filter" name="type">
+                            <option value="all">All types</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="status-filter">Status</label>
+                        <select id="status-filter" name="status">
+                            <option value="all">All statuses</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="location-filter">Location</label>
+                        <select id="location-filter" name="location">
+                            <option value="all">All locations</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label for="sort-filter">Sort by</label>
+                        <select id="sort-filter" name="sort">
+                            <option value="name-asc">Name A–Z</option>
+                            <option value="value-desc">Highest value</option>
+                            <option value="value-asc">Lowest value</option>
+                            <option value="date-desc">Newest purchase</option>
+                            <option value="date-asc">Oldest purchase</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="button button--ghost" id="reset-filters" type="reset">
+                            Reset filters
+                        </button>
+                        <button class="button button--primary" id="export-csv" type="button">
+                            Export CSV
+                        </button>
+                    </div>
+                </form>
+
+                <div class="results-toolbar">
+                    <p id="results-count" aria-live="polite">0 assets found</p>
+                    <p class="results-hint">Select a row for full details.</p>
+                </div>
+
+                <div class="table-shell">
+                    <div class="table-scroll">
+                        <table class="asset-table">
+                            <caption class="visually-hidden">
+                                Filtered IT asset inventory
+                            </caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Asset</th>
+                                    <th scope="col">Type</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Location</th>
+                                    <th scope="col">Department</th>
+                                    <th scope="col">Value</th>
+                                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="asset-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-results" id="empty-results" hidden>
+                        <strong>No matching assets.</strong>
+                        <p>Try changing one or more filters.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section--tinted" id="favorites" aria-labelledby="favorites-title">
+            <div class="container">
+                <div class="section-heading section-heading--inline">
+                    <div>
+                        <p class="eyebrow">Saved locally</p>
+                        <h2 id="favorites-title">Favorite assets</h2>
+                    </div>
+                    <p class="section-note">
+                        Favorites are stored only in your browser.
+                    </p>
+                </div>
+
+                <div class="favorites-grid" id="favorites-grid">
+                    <div class="empty-favorites">
+                        <strong>No favorites yet.</strong>
+                        <p>Use the star button in the asset table to save devices here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="workflow-title">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">How it works</p>
+                    <h2 id="workflow-title">Simple data, useful interactions.</h2>
+                    <p>
+                        AssetFlow keeps the data model intentionally straightforward while
+                        demonstrating common front-end data operations.
+                    </p>
+                </div>
+
+                <div class="workflow-grid">
+                    <article class="workflow-card">
+                        <span>01</span>
+                        <h3>Search & filter</h3>
+                        <p>
+                            JavaScript filters an array of asset objects using the criteria
+                            selected by the user.
+                        </p>
+                    </article>
+
+                    <article class="workflow-card">
+                        <span>02</span>
+                        <h3>Analyze</h3>
+                        <p>
+                            KPI cards are recalculated from the currently visible assets
+                            using simple array methods.
+                        </p>
+                    </article>
+
+                    <article class="workflow-card">
+                        <span>03</span>
+                        <h3>Save & export</h3>
+                        <p>
+                            Favorites use localStorage, while filtered results can be
+                            downloaded as a CSV file.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="asset-dialog" id="asset-dialog">
+        <div class="dialog-header">
+            <div>
+                <p class="eyebrow">Asset details</p>
+                <h2 id="dialog-title">Asset</h2>
+            </div>
+            <button
+                class="icon-button"
+                id="dialog-close"
+                type="button"
+                aria-label="Close asset details"
+            >
+                ×
+            </button>
+        </div>
+        <div id="dialog-content"></div>
+    </dialog>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand brand--footer" href="index.html">
+                    <span class="brand-mark" aria-hidden="true">AF</span>
+                    <span>AssetFlow</span>
+                </a>
+                <p>
+                    A responsive IT asset inventory dashboard built with semantic HTML,
+                    CSS and vanilla JavaScript.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h2>Project</h2>
+                <nav aria-label="Footer project navigation">
+                    <a href="#dashboard">Dashboard</a>
+                    <a href="#assets">Assets</a>
+                    <a href="#favorites">Favorites</a>
+                    <a href="about.html">About</a>
+                </nav>
+            </div>
+
+            <div class="footer-column">
+                <h2>Connect</h2>
+                <nav aria-label="Social links">
+                    <a href="https://github.com/SantiLoFaro" target="_blank" rel="noopener noreferrer">
+                        GitHub ↗
+                    </a>
+                    <a href="https://www.linkedin.com/in/santi-lo-faro-b2489118b/" target="_blank" rel="noopener noreferrer">
+                        LinkedIn ↗
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <p>Designed &amp; developed by <strong>Santi Lo Faro</strong>.</p>
+            <p>HTML5 · CSS3 · Vanilla JavaScript</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/csv.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
